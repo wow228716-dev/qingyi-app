@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1F6E5C">
+<title>青易・八字六壬</title>
+<style>
+:root {
+  --bg: #F5F2EB;
+  --bg-elev: #FFFFFF;
+  --bg-soft: #ECE8DF;
+  --bg-bar: #5A5C5E;
+  --bg-subbar: #9A9D9E;
+  --text: #1F2429;
+  --text-2: #555D66;
+  --text-muted: #828A93;
+  --border: #DDD7CB;
+  --accent: #1F6E5C;
+  --accent-soft: #E6F2EE;
+  --accent-text: #145244;
+  --red: #B83B2A;
+  --red-soft: #FCECE9;
+  --gold: #9A6B2F;
+  --gold-soft: #FBF4E6;
+  --blue: #235B8C;
+  --blue-soft: #EBF3FA;
+  --shadow: 0 2px 10px rgba(31,36,41,0.06);
+  --radius: 12px;
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", "STSong", "PingFang TC", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+[data-theme="dark"] {
+  --bg: #111518;
+  --bg-elev: #1A2024;
+  --bg-soft: #232B31;
+  --bg-bar: #2B343B;
+  --bg-subbar: #3A454E;
+  --text: #EAE5DA;
+  --text-2: #B0B8C0;
+  --text-muted: #7D8790;
+  --border: #2D373F;
+  --accent: #45B39D;
+  --accent-soft: #16332D;
+  --accent-text: #7BE0CB;
+  --red: #E86F5E;
+  --red-soft: #381D1A;
+  --gold: #DDB464;
+  --gold-soft: #332A18;
+  --blue: #6BA8DE;
+  --blue-soft: #182938;
+  --shadow: 0 4px 14px rgba(0,0,0,0.35);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px; line-height: 1.55;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea {
+  font-family: inherit; font-size: 15px; color: inherit;
+  touch-action: manipulation;
+}
+button { cursor: pointer; border: none; background: none; padding: 0; }
+
+/* App Shell */
+.app-header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  padding: calc(10px + var(--safe-top)) 14px 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  box-shadow: var(--shadow);
+}
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand-seal {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: var(--accent); color: #fff;
+  font-family: var(--font-serif); font-weight: 700; font-size: 17px;
+  display: flex; align-items: center; justify-content: center;
+  letter-spacing: 0; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.28);
+}
+.brand-title { font-family: var(--font-serif); font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+.brand-sub { font-size: 11px; color: var(--text-muted); display: block; margin-top: -2px; }
+.header-actions { display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+  min-width: 40px; min-height: 40px; padding: 0 10px;
+  border-radius: 10px; background: var(--bg-soft); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 13px; font-weight: 600;
+}
+.icon-btn:active { opacity: 0.72; transform: scale(0.97); }
+
+/* Main Container */
+.main-wrap {
+  max-width: 920px; margin: 0 auto;
+  padding: 12px 12px calc(86px + var(--safe-bottom));
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  padding: 6px 8px calc(6px + var(--safe-bottom));
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+}
+.nav-item {
+  min-height: 48px; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--text-muted); font-size: 11.5px; font-weight: 600;
+}
+.nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+.nav-item.active { color: var(--accent); background: var(--accent-soft); }
+
+/* Sub-tabs (Da Liu Ren 5-tab bar matching screenshot) */
+.sub-tabs {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: 12px; padding: 4px; margin-bottom: 12px;
+  position: sticky; top: calc(55px + var(--safe-top)); z-index: 40;
+  box-shadow: var(--shadow);
+}
+.sub-tab {
+  min-height: 38px; border-radius: 8px;
+  font-size: 13.5px; font-weight: 600; color: var(--text-2);
+  display: flex; align-items: center; justify-content: center;
+}
+.sub-tab.active { background: var(--accent); color: #fff; }
+
+/* Cards & Controls */
+.card {
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-family: var(--font-serif); font-size: 16px; font-weight: 700;
+  margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.badge {
+  display: inline-flex; align-items: center; padding: 2px 8px;
+  border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  background: var(--accent-soft); color: var(--accent-text);
+}
+.badge-red { background: var(--red-soft); color: var(--red); }
+.badge-gold { background: var(--gold-soft); color: var(--gold); }
+.badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+.form-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px; margin-bottom: 10px;
+}
+.field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+.field input, .field select {
+  width: 100%; min-height: 42px; padding: 6px 10px;
+  border-radius: 9px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text);
+}
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  min-height: 42px; padding: 0 14px; border-radius: 10px;
+  font-size: 14px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--bg-soft); color: var(--text); border: 1px solid var(--border);
+}
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-sm { min-height: 36px; padding: 0 10px; font-size: 13px; }
+.btn:active { opacity: 0.78; transform: scale(0.98); }
+
+/* Pillars / Four Columns */
+.pillars-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  text-align: center; margin-bottom: 10px;
+}
+.pillar-box {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 4px;
+}
+.pillar-lbl { font-size: 11px; color: var(--text-muted); }
+.pillar-gz { font-family: var(--font-serif); font-size: 22px; font-weight: 700; letter-spacing: 2px; margin: 2px 0; }
+.pillar-meta { font-size: 11px; color: var(--text-2); }
+
+/* Da Liu Ren 3-Chuan & 4-Ke */
+.lr-summary-strip {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+  font-size: 12.5px; color: var(--text-2);
+}
+.sanchuan-box {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
+}
+.chuan-item {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 8px; text-align: center;
+}
+.chuan-tag { font-size: 11px; color: var(--text-muted); }
+.chuan-main { font-family: var(--font-serif); font-size: 20px; font-weight: 700; margin: 2px 0; }
+.chuan-sub { font-size: 12px; color: var(--text-2); }
+
+.sike-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
+  direction: rtl; /* Traditional right-to-left: 1課 on right, 4課 on left */
+}
+.sike-cell {
+  direction: ltr; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 4px; text-align: center;
+}
+.sike-cell .top-j { font-size: 11.5px; color: var(--accent-text); font-weight: 600; }
+.sike-cell .up-z { font-family: var(--font-serif); font-size: 20px; font-weight: 700; }
+.sike-cell .dn-z { font-family: var(--font-serif); font-size: 17px; color: var(--text-2); }
+
+/* 4x4 Tian-Di Pan */
+.td-pan {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+  margin-top: 8px;
+}
+.td-cell {
+  min-height: 76px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); padding: 6px 4px; text-align: center;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; cursor: pointer;
+}
+.td-cell.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); background: var(--accent-soft); }
+.td-cell.center-cell {
+  grid-column: 2 / 4; grid-row: 2 / 4;
+  background: var(--bg-elev); cursor: default;
+  justify-content: center; align-items: center; padding: 10px;
+}
+.td-top { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); padding: 0 2px; }
+.td-mid { font-family: var(--font-serif); font-size: 20px; font-weight: 700; line-height: 1.15; }
+.td-bot { font-size: 11px; color: var(--text-2); display: flex; justify-content: space-between; padding: 0 2px; }
+.kong-tag { color: var(--red); font-weight: 700; }
+
+/* Classical Commentary Cards (Matching User Screenshot!) */
+.commentary-card {
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.cm-header {
+  background: var(--bg-bar); color: #FFFFFF;
+  padding: 11px 14px; font-family: var(--font-serif);
+  font-size: 16px; font-weight: 700; text-align: center;
+  position: relative; letter-spacing: 0.5px;
+}
+.cm-help-btn {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #fff; color: #444; font-weight: 800; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cm-subbar {
+  background: var(--bg-subbar); color: #FFFFFF;
+  padding: 7px 14px; font-size: 14px; font-weight: 700;
+  letter-spacing: 1px;
+}
+.cm-body {
+  padding: 13px 15px; font-size: 15px; line-height: 1.78;
+  color: var(--text); text-align: justify;
+}
+.cm-cat-item { margin-bottom: 8px; }
+.cm-cat-item:last-child { margin-bottom: 0; }
+.cm-cat-lbl { font-weight: 700; color: var(--accent-text); display: block; }
+
+/* Shensha Grid */
+.ss-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px;
+}
+.ss-chip {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+  padding: 7px 9px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px;
+}
+.ss-chip strong { font-family: var(--font-serif); font-size: 15px; color: var(--accent-text); }
+
+/* Matrix Table (18 Words) */
+.matrix-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.matrix-tbl { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 12.5px; }
+.matrix-tbl th, .matrix-tbl td {
+  border: 1px solid var(--border); padding: 6px 4px; text-align: center;
+}
+.matrix-tbl th { background: var(--bg-soft); font-weight: 700; }
+.matrix-tbl td { cursor: pointer; }
+.matrix-tbl td:hover, .matrix-tbl td.active-cell { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+
+/* Calendar Grid */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dow { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--text-muted); padding: 4px 0; }
+.cal-day {
+  min-height: 62px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); padding: 4px 2px; text-align: center;
+  display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+}
+.cal-day.good { background: var(--accent-soft); border-color: var(--accent); }
+.cal-day.warn { background: var(--red-soft); border-color: var(--red); }
+.cal-day.today { box-shadow: inset 0 0 0 2px var(--gold); }
+.cal-dnum { font-size: 13.5px; font-weight: 700; }
+.cal-dgz { font-size: 10.5px; color: var(--text-2); }
+.cal-djc { font-size: 10px; font-weight: 700; }
+
+/* WuXing colors */
+.wx-木 { color: #227D51; }
+.wx-火 { color: #C53D2F; }
+.wx-土 { color: #9A6B2F; }
+.wx-金 { color: #8A7422; }
+.wx-水 { color: #1E6299; }
+[data-theme="dark"] .wx-木 { color: #5BD196; }
+[data-theme="dark"] .wx-火 { color: #F07B6D; }
+[data-theme="dark"] .wx-土 { color: #DFB06A; }
+[data-theme="dark"] .wx-金 { color: #E8D26B; }
+[data-theme="dark"] .wx-水 { color: #6CB8F0; }
+
+/* Modal & Toast */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100;
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-bg.open { display: flex; }
+.modal-box {
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: 14px; max-width: 480px; width: 100%; padding: 18px;
+  max-height: 82vh; overflow-y: auto;
+}
+.toast {
+  position: fixed; left: 50%; bottom: calc(82px + var(--safe-bottom));
+  transform: translateX(-50%) translateY(16px);
+  background: #1F2429; color: #fff; padding: 9px 16px; border-radius: 999px;
+  font-size: 13px; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 120;
+}
+.toast.show { opacity: 0.95; transform: translateX(-50%) translateY(0); }
+
+.hidden { display: none !important; }
+.muted { color: var(--text-muted); font-size: 13px; }
+.mono-pre {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; font-size: 13.5px; line-height: 1.7; white-space: pre-wrap;
+  max-height: 420px; overflow-y: auto;
+}
+.case-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg); margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-seal">青易</div>
+    <div>
+      <div class="brand-title">青易・八字六壬</div>
+      <span class="brand-sub">全離線典籍排盤・通神評註</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="btnTheme" onclick="toggleTheme()" aria-label="切換主題">☀ 雅白</button>
+  </div>
+</header>
+
+<main class="main-wrap">
+
+  <!-- ==================== MODULE 1: 大六壬 ==================== -->
+  <section id="mod-liuren">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab active" data-lrtab="pan" onclick="switchLrTab('pan')">盤面</button>
+      <button class="sub-tab" data-lrtab="aux" onclick="switchLrTab('aux')">輔助</button>
+      <button class="sub-tab" data-lrtab="shensha" onclick="switchLrTab('shensha')">神煞</button>
+      <button class="sub-tab" data-lrtab="comment" onclick="switchLrTab('comment')">評註</button>
+      <button class="sub-tab" data-lrtab="archive" onclick="switchLrTab('archive')">檔案</button>
+    </div>
+
+    <!-- 盤面 -->
+    <div id="lrtab-pan">
+      <div class="card">
+        <div class="card-title">
+          <span>起課設定</span>
+          <span class="badge" id="lrLessonBadge">第1課</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>西曆日期</label>
+            <input type="date" id="lrDate">
+          </div>
+          <div class="field">
+            <label>占時（時辰）</label>
+            <select id="lrHour"></select>
+          </div>
+          <div class="field">
+            <label>月將（自動／手動）</label>
+            <select id="lrYueJiang"></select>
+          </div>
+          <div class="field">
+            <label>貴人晝夜</label>
+            <select id="lrGuiMode">
+              <option value="auto">自動依占時</option>
+              <option value="day">強制晝貴</option>
+              <option value="night">強制夜貴</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>占人本命（年支）</label>
+            <select id="lrBenMing"></select>
+          </div>
+          <div class="field">
+            <label>行年（選填）</label>
+            <select id="lrXingNian"></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcLiuRen()">起課排盤</button>
+          <button class="btn" onclick="setLrNow()">現在時刻</button>
+          <button class="btn" onclick="loadSampleBingZi()">範例：丙子十一課</button>
+          <button class="btn" onclick="saveCurrentLrCase()">儲存檔案</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="lrHeaderTitle">四柱與課式</span>
+          <span class="badge badge-gold" id="lrZongMenBadge">元首</span>
+        </div>
+        <div class="lr-summary-strip" id="lrMetaStrip"></div>
+
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;font-weight:700;">三傳（初 → 中 → 末）</div>
+        <div class="sanchuan-box" id="lrSanChuan"></div>
+
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;font-weight:700;">四課（右起一課至四課）</div>
+        <div class="sike-grid" id="lrSiKe"></div>
+
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;font-weight:700;">天地盤（點擊任一宮位查看三層疊象）</div>
+        <div class="td-pan" id="lrTianDiPan"></div>
+      </div>
+
+      <div class="card" id="lrPalaceDetail">
+        <div class="card-title"><span>三層疊象解析</span><span class="badge">點選宮位</span></div>
+        <div class="muted">點擊上方天地盤任一宮位，顯示「天將（原神）＋天盤上神＋地盤下神」之十八字通神訣疊象。</div>
+      </div>
+    </div>
+
+    <!-- 輔助（五要權衡 & 陰陽合參） -->
+    <div id="lrtab-aux" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>增刪五要權衡儀表板</span><span class="badge">講義心法</span></div>
+        <div id="lrWuYaoContent"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>陰陽合參（晝夜雙將對照）</span></div>
+        <div id="lrDayNightCompare"></div>
+      </div>
+    </div>
+
+    <!-- 神煞 -->
+    <div id="lrtab-shensha" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>本課常用神煞一覽</span><span class="badge" id="lrSsMeta">旬空</span></div>
+        <div class="ss-grid" id="lrShenShaGrid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>九寶與九煞速查</span></div>
+        <div id="lrNineBaoSha" style="font-size:14px;line-height:1.7;"></div>
+      </div>
+    </div>
+
+    <!-- 評註（對齊截圖風格） -->
+    <div id="lrtab-comment" class="hidden">
+      <div id="lrCommentaryContainer"></div>
+    </div>
+
+    <!-- 檔案（本機離線儲存） -->
+    <div id="lrtab-archive" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>六壬課例檔案庫</span>
+          <button class="btn btn-sm btn-primary" onclick="saveCurrentLrCase()">＋ 儲存當前課盤</button>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>占問事由（儲存時附記）</label>
+          <input type="text" id="lrCaseNote" placeholder="例如：評估轉職機會、合作進出口占...">
+        </div>
+        <div id="lrArchiveList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 2: 八字命書 ==================== -->
+  <section id="mod-bazi" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>八字排盤設定</span>
+        <span class="badge">陽順陰逆正法</span>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>出生西曆</label><input type="date" id="bzDate"></div>
+        <div class="field"><label>出生時間</label><input type="time" id="bzTime" value="12:00"></div>
+        <div class="field">
+          <label>性別</label>
+          <select id="bzGender"><option value="M">乾造（男命）</option><option value="F">坤造（女命）</option></select>
+        </div>
+        <div class="field">
+          <label>十二長生規則</label>
+          <select id="bzCSRule">
+            <option value="yinyang">陽順陰逆（講義正法）</option>
+            <option value="same">陰陽同生同死（俗法對照）</option>
+          </select>
+        </div>
+        <div class="field"><label>檢視流年</label><input type="number" id="bzFlowYear" min="1900" max="2100" value="2027"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="calcBaZi()">排盤論命</button>
+        <button class="btn" onclick="copyBaZiReport()">複製典籍命書</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>四柱八字與十神六親</span><span class="badge badge-gold" id="bzMetaBadge"></span></div>
+      <div class="pillars-row" id="bzPillars"></div>
+      <div id="bzWxSummary" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>大運排布與流年刑沖合害</span></div>
+      <div id="bzDayunRow" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;"></div>
+      <div id="bzFlowDetail" style="margin-top:10px;font-size:14px;line-height:1.7;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>典籍架構命書摘要</span><button class="btn btn-sm" onclick="copyBaZiReport()">一鍵複製</button></div>
+      <div class="mono-pre" id="bzReportText"></div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 3: 通神訣工具箱 ==================== -->
+  <section id="mod-tools" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>十八字通神訣・互動疊象矩陣</span>
+        <button class="btn btn-sm btn-primary" onclick="randomQuiz18()">隨堂推象</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn btn-sm btn-primary" id="btnM9Sha" onclick="renderMatrix18('sha')">九煞互疊</button>
+        <button class="btn btn-sm" id="btnM9Bao" onclick="renderMatrix18('bao')">九寶互疊</button>
+        <button class="btn btn-sm" id="btnMMix" onclick="renderMatrix18('mix')">吉凶混合</button>
+      </div>
+      <div class="matrix-wrap" id="matrix18Container"></div>
+      <div id="matrix18Explain" style="margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:14px;">
+        點擊矩陣任一組合，查看「上神 × 下神」疊加取象解析。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>太玄數・河圖數推數器</span></div>
+      <div class="form-grid">
+        <div class="field"><label>選擇天干</label><select id="numGan"></select></div>
+        <div class="field"><label>選擇地支</label><select id="numZhi"></select></div>
+        <div class="field"><label>旺衰狀態</label>
+          <select id="numState">
+            <option value="wang">旺相（原數／倍數）</option>
+            <option value="xiu">休囚（減半參考）</option>
+            <option value="si">死絕（取尾數／極小）</option>
+          </select>
+        </div>
+      </div>
+      <div id="numResult" style="padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:14px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>干支祿位互換與後天八卦速查</span></div>
+      <div id="ganzhiSwapTable"></div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 4: 協紀辨方擇日 ==================== -->
+  <section id="mod-zeri" class="hidden">
+    <div class="card">
+      <div class="card-title"><span>協紀辨方・建除十二神擇日曆</span><span class="badge" id="zrMonthBadge"></span></div>
+      <div class="form-grid">
+        <div class="field"><label>年份</label><input type="number" id="zrYear" min="1900" max="2100"></div>
+        <div class="field"><label>月份</label><select id="zrMonth"></select></div>
+        <div class="field"><label>連動命主日支（避沖）</label><select id="zrUserZhi"></select></div>
+      </div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="renderZeRi()">生成擇日曆</button>
+        <button class="btn" onclick="syncUserZhiFromBaZi()">帶入八字日支</button>
+      </div>
+      <div class="cal-grid" id="zrCalGrid"></div>
+    </div>
+    <div class="card" id="zrDayDetail">
+      <div class="card-title"><span>當日宜忌詳解</span></div>
+      <div class="muted">點選上方日曆任一天，顯示干支、建除十二神、月破／命主刑沖檢核與協紀宜忌。</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav" aria-label="主導覽">
+  <button class="nav-item active" data-mod="liuren" onclick="switchModule('liuren')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+    <span>大六壬</span>
+  </button>
+  <button class="nav-item" data-mod="bazi" onclick="switchModule('bazi')">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M9 5v14M15 5v14"/></svg>
+    <span>八字命書</span>
+  </button>
+  <button class="nav-item" data-mod="tools" onclick="switchModule('tools')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0-9z"/></svg>
+    <span>通神訣</span>
+  </button>
+  <button class="nav-item" data-mod="zeri" onclick="switchModule('zeri')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>協紀擇日</span>
+  </button>
+</nav>
+
+<!-- Help Modal -->
+<div class="modal-bg" id="helpModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>評註體例與課序說明</span>
+      <button class="btn btn-sm" onclick="closeModal()">關閉</button>
+    </div>
+    <div style="font-size:14px;line-height:1.75;color:var(--text-2);">
+      <p><strong>1. 課序編排（第一課～第十二課）：</strong>依《御定六壬直指》與《六壬全鈐》標準，以日干寄宮所臨之天盤神，自伏吟為第一課起逆推十二局（共六十日 × 十二局＝七百二十課）。</p>
+      <p><strong>2. 《六壬全鈐》與《御定六壬》評註：</strong>內建經典名課原文精粹，並結合本課實際四課生克、三傳遁干、旬空、羊刃、課體格局、晝夜貴人與《畢法賦》百法條文，即時推演「課體、課義、解曰、斷曰、十二分類占、畢法云」。</p>
+      <p><strong>3. 離線運作：</strong>本應用程式 100% 離線本機運算，無需網路連線，所有檔案均儲存於裝置本機。</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   青易・八字六壬核心引擎 (100% Offline, Pure Vanilla JS)
+   ===================================================================== */
+const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const GAN_WX = ['木','木','火','火','土','土','金','金','水','水'];
+const ZHI_WX = ['水','土','木','木','土','火','火','土','金','金','土','水'];
+const ZHI_JIANG_NAME = ['神后','大吉','功曹','太沖','天罡','太乙','勝光','小吉','傳送','從魁','河魁','登明'];
+const GAN_JIGONG = [2, 4, 5, 7, 5, 7, 8, 10, 11, 1]; // 甲寅 乙辰 丙戊巳 丁己未 庚申 辛戌 壬亥 癸丑
+const GAN_LU = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];     // 甲寅 乙卯 丙戊巳 丁己午 庚申 辛酉 壬亥 癸子
+const GAN_REN = [3, 4, 6, 7, 6, 7, 9, 10, 0, 1];    // 羊刃
+const TIANJIANG = ['貴','蛇','雀','合','勾','龍','空','虎','常','玄','陰','后'];
+const TIANJIANG_FULL = ['貴人','螣蛇','朱雀','六合','勾陳','青龍','天空','白虎','太常','玄武','太陰','天后'];
+const TIANJIANG_BENJIA = [1, 5, 6, 3, 4, 2, 10, 8, 7, 0, 9, 11]; // 丑巳午卯辰寅戌申未子酉亥
+const TIANJIANG_NATURE = ['吉','凶','凶','吉','凶','吉','凶','凶','吉','凶','吉','吉'];
+const CN_NUM = ['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+
+// 貴人表（古法甲戊庚牛羊，乙己鼠猴鄉，丙丁豬雞位，壬癸蛇兔藏，六辛逢馬虎）
+const GUI_DAY   = [1, 0, 11, 11, 1, 0, 1, 6, 5, 5]; // 丑子亥亥丑子丑午巳巳
+const GUI_NIGHT = [7, 8, 9, 9, 7, 8, 7, 2, 3, 3];   // 未申酉酉未申未寅卯卯
+
+const CHONG = [6,7,8,9,10,11,0,1,2,3,4,5];
+const LIUHE = [1,0,11,10,9,8,7,6,5,4,3,2];
+const HAI   = [7,6,5,4,3,2,1,0,11,10,9,8]; // 子未 丑午 寅巳 卯辰 申亥 酉戌
+const PO    = [9,4,11,6,1,8,3,10,5,0,7,2]; // 子酉 丑辰 寅亥 卯午 巳申 未戌
+const XING_MAP = {0:3, 3:0, 2:5, 5:8, 8:2, 1:10, 10:7, 7:1, 4:4, 6:6, 9:9, 11:11};
+const MU_WX = {'木':7, '火':10, '土':10, '金':1, '水':4}; // 未戌戌丑辰
+
+const WX_SHENG = {'木':'火','火':'土','土':'金','金':'水','水':'木'};
+const WX_KE    = {'木':'土','土':'水','水':'火','火':'金','金':'木'};
+
+const CHANGSHENG_NAMES = ['長生','沐浴','冠帶','臨官','帝旺','衰','病','死','墓','絕','胎','養'];
+const CS_START_YANG = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3]; // 陽順陰逆起長生：甲亥乙午丙寅丁酉戊寅己酉庚巳辛子壬申癸卯
+const CS_START_SAME = [11, 11, 2, 2, 2, 2, 5, 5, 8, 8];
+
+const SHISHEN_INFO = {
+  '比肩': { meta:'如宰相', trait:'獨立踏實、自尊剛強、表裡如一', male:'兄弟・同業', female:'姐妹・同業' },
+  '劫財': { meta:'如君王', trait:'野心果敢、爭強好勝、重面子', male:'姐妹・競爭友', female:'兄弟・競爭友' },
+  '食神': { meta:'如能人', trait:'溫厚寬宏、內斂才華、口福審美', male:'孫子・外公', female:'女兒・祖母' },
+  '傷官': { meta:'如奇才', trait:'聰明外露、創意反抗、鋒芒犀利', male:'祖母・孫女', female:'兒子・祖父' },
+  '偏財': { meta:'如謀士', trait:'機智圓滑、慷慨豪邁、善理活財', male:'父親・女友', female:'父親・姑母' },
+  '正財': { meta:'如賢士', trait:'誠實勤儉、精打細算、穩健正薪', male:'正妻', female:'叔伯・外孫' },
+  '七殺': { meta:'如武將', trait:'威嚴果斷、直覺敏銳、抗壓敢為', male:'兒子・副主管', female:'男友・副主管' },
+  '正官': { meta:'如文臣', trait:'端正守法、管理細膩、重視名譽', male:'女兒・正主管', female:'丈夫・正主管' },
+  '偏印': { meta:'如梟雄', trait:'想像超凡、臨機應變、特立獨行', male:'祖父・繼母', female:'繼母・長輩' },
+  '正印': { meta:'如慈母', trait:'慈惠縝密、重視內涵、貴人庇護', male:'母親・阿姨', female:'母親・阿姨' }
+};
+
+const TAIXUAN_GAN = [9,8,7,6,5,9,8,7,6,5];
+const TAIXUAN_ZHI = [9,8,7,6,5,4,9,8,7,6,5,4];
+const HETU_WX = {'水':'1・6','火':'2・7','木':'3・8','金':'4・9','土':'5・10'};
+const BAGUA_ZHI = {
+  0:'坎（中男・正北）', 1:'艮（少男・東北）', 2:'艮（少男・東北）',
+  3:'震（長男・正東）', 4:'巽（長女・東南）', 5:'巽（長女・東南）',
+  6:'離（中女・正南）', 7:'坤（母親・西南）', 8:'坤（母親・西南）',
+  9:'兌（少女・正西）', 10:'乾（父親・西北）', 11:'乾（父親・西北）'
+};
+
+// ---------------- 天文曆法精算 (Jean Meeus) ----------------
+function toJulianDay(y, m, d, hourFloat = 12) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + hourFloat / 24 + B - 1524.5;
+}
+function sunApparentLongitude(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  const L0 = (280.46646 + T * (36000.76983 + 0.0003032 * T)) % 360;
+  const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+  const Mrad = M * Math.PI / 180;
+  const C = (1.914602 - T * (0.004817 + 0.000014 * T)) * Math.sin(Mrad)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
+          + 0.000289 * Math.sin(3 * Mrad);
+  const trueLong = L0 + C;
+  const omega = (125.04 - 1934.136 * T) * Math.PI / 180;
+  let app = trueLong - 0.00569 - 0.00478 * Math.sin(omega);
+  return ((app % 360) + 360) % 360;
+}
+function getPillars(dateStr, hourVal, minVal = 0) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  // 晚子時 (23:00-23:59) 依日柱換日或保留，此處採 23:00 換次日干支
+  let calcY = y, calcM = m, calcD = d;
+  let zhiHourIdx = Math.floor(((hourVal + 1) % 24) / 2);
+  let dayOffset = (hourVal === 23) ? 1 : 0;
+
+  const baseDate = new Date(Date.UTC(y, m - 1, d + dayOffset));
+  const jdUTC = toJulianDay(y, m, d, hourVal + minVal / 60 - 8); // CST UTC+8
+  const sunLon = sunApparentLongitude(jdUTC);
+
+  // 年柱：以立春(315°)為界
+  let baziYear = y;
+  if (m === 1 || (m === 2 && sunLon < 315 && sunLon > 270)) baziYear = y - 1;
+  const yGan = ((baziYear - 4) % 10 + 10) % 10;
+  const yZhi = ((baziYear - 4) % 12 + 12) % 12;
+
+  // 月柱：立春315°=寅(2), 驚蟄345°=卯(3), 清明15°=辰(4)...
+  const shiftedLon = ((sunLon - 315) % 360 + 360) % 360;
+  const monthOrder = Math.floor(shiftedLon / 30); // 0=寅, 1=卯, ..., 11=丑
+  const mZhi = (2 + monthOrder) % 12;
+  const mGan = ((yGan % 5) * 2 + 2 + monthOrder) % 10;
+
+  // 月將：過中氣換將（大寒300°子, 雨水330°亥, 春分0°戌, 穀雨30°酉, 小滿60°申, 夏至90°未, 大暑120°午, 處暑150°巳, 秋分180°辰, 霜降210°卯, 小雪240°寅, 冬至270°丑）
+  const zhongqiIdx = Math.floor(((sunLon - 300 + 360) % 360) / 30);
+  const yueJiangZhi = (12 - zhongqiIdx) % 12; // 0=子, 11=亥, 10=戌...
+
+  // 日柱：基準 2000-01-01 = 戊午 (gan=4, zhi=6)
+  const refUTC = Date.UTC(2000, 0, 1);
+  const diffDays = Math.round((baseDate.getTime() - refUTC) / 86400000);
+  const dGan = ((4 + diffDays) % 10 + 10) % 10;
+  const dZhi = ((6 + diffDays) % 12 + 12) % 12;
+
+  // 時柱：五鼠遁
+  const hZhi = zhiHourIdx;
+  const hGan = ((dGan % 5) * 2 + hZhi) % 10;
+
+  // 旬空
+  const xunStartZhi = ((dZhi - dGan) % 12 + 12) % 12;
+  const kong1 = (xunStartZhi + 10) % 12;
+  const kong2 = (xunStartZhi + 11) % 12;
+
+  return {
+    yGan, yZhi, mGan, mZhi, dGan, dZhi, hGan, hZhi,
+    yueJiangZhi, sunLon, xunStartZhi, kong: [kong1, kong2]
+  };
+}
+
+function getWuXingRel(wxFrom, wxTo) {
+  if (wxFrom === wxTo) return '比';
+  if (WX_SHENG[wxFrom] === wxTo) return '生';
+  if (WX_KE[wxFrom] === wxTo) return '克';
+  if (WX_SHENG[wxTo] === wxFrom) return '洩';
+  return '耗';
+}
+function isKe(upZ, dnZ) { return WX_KE[ZHI_WX[upZ]] === ZHI_WX[ZHI_WX[dnZ] ? dnZ : 0]; }
+function checkZhiKe(aZ, bZ) { return WX_KE[ZHI_WX[aZ]] === ZHI_WX[ZHI_WX[bZ] ? bZ : 0]; }
+function zhiKe(a, b) { return WX_KE[ZHI_WX[a]] === ZHI_WX[b]; }
+function ganKeZhi(g, z) { return WX_KE[GAN_WX[g]] === ZHI_WX[z]; }
+function zhiKeGan(z, g) { return WX_KE[ZHI_WX[z]] === GAN_WX[g]; }
+
+function getLiuQin(dGan, zhiIdx) {
+  const me = GAN_WX[dGan], target = ZHI_WX[zhiIdx];
+  if (me === target) return '兄弟';
+  if (WX_SHENG[me] === target) return '子孫';
+  if (WX_KE[me] === target) return '妻財';
+  if (WX_KE[target] === me) return '官鬼';
+  return '父母';
+}
+function getShiShen(dGan, targetGan) {
+  const me = GAN_WX[dGan], tg = GAN_WX[targetGan];
+  const sameYY = (dGan % 2) === (targetGan % 2);
+  if (me === tg) return sameYY ? '比肩' : '劫財';
+  if (WX_SHENG[me] === tg) return sameYY ? '食神' : '傷官';
+  if (WX_KE[me] === tg) return sameYY ? '偏財' : '正財';
+  if (WX_KE[tg] === me) return sameYY ? '七殺' : '正官';
+  return sameYY ? '偏印' : '正印';
+}
+function getChangSheng(ganIdx, zhiIdx, rule = 'yinyang') {
+  if (rule === 'same') {
+    const st = CS_START_SAME[ganIdx];
+    return CHANGSHENG_NAMES[(zhiIdx - st + 12) % 12];
+  }
+  const st = CS_START_YANG[ganIdx];
+  const isYang = (ganIdx % 2 === 0);
+  const idx = isYang ? (zhiIdx - st + 12) % 12 : (st - zhiIdx + 12) % 12;
+  return CHANGSHENG_NAMES[idx];
+}
+function getDunGan(xunStartZhi, zhiIdx) {
+  const offset = (zhiIdx - xunStartZhi + 12) % 12;
+  return offset < 10 ? GAN[offset] : '空';
+}
+
+/* =====================================================================
+   大六壬排盤引擎（含九宗門、晝夜雙將、神煞、課體、720課評註）
+   ===================================================================== */
+let currentLR = null;
+
+function buildTianJiang(dGan, hZhi, diff, guiMode) {
+  const isDay = guiMode === 'day' ? true : (guiMode === 'night' ? false : (hZhi >= 3 && hZhi <= 8));
+  const guiZhi = isDay ? GUI_DAY[dGan] : GUI_NIGHT[dGan];
+  // 天盤貴人落在地盤哪一宮：tp = (dp + diff) % 12 => dp = (guiZhi - diff + 12) % 12
+  const guiDipan = (guiZhi - diff + 12) % 12;
+  // 地盤亥子丑寅卯辰(11,0,1,2,3,4)順行；巳午未申酉戌(5,6,7,8,9,10)逆行
+  const forward = (guiDipan === 11 || guiDipan <= 4);
+  const byTianpan = {};
+  for (let i = 0; i < 12; i++) {
+    const tp = forward ? (guiZhi + i) % 12 : (guiZhi - i + 12) % 12;
+    byTianpan[tp] = i; // index in TIANJIANG
+  }
+  return { isDay, guiZhi, guiDipan, forward, byTianpan };
+}
+
+function solveNineZongMen(dGan, dZhi, diff) {
+  const tpOf = (dp) => (dp + diff + 12) % 12;
+  const dpOf = (tp) => (tp - diff + 12) % 12;
+  const jg = GAN_JIGONG[dGan];
+  const k1 = tpOf(jg), k2 = tpOf(k1), k3 = tpOf(dZhi), k4 = tpOf(k3);
+  const keList = [
+    { idx: 1, up: k1, dn: jg, isGan: true, dnGan: dGan },
+    { idx: 2, up: k2, dn: k1, isGan: false },
+    { idx: 3, up: k3, dn: dZhi, isGan: false },
+    { idx: 4, up: k4, dn: k3, isGan: false }
+  ];
+
+  // 去重複課（保留原始順序）
+  const uniqueKe = [];
+  const seen = new Set();
+  for (const k of keList) {
+    const sig = k.up + '-' + (k.isGan ? 'G'+k.dn : k.dn);
+    if (!seen.has(sig)) { seen.add(sig); uniqueKe.push(k); }
+  }
+
+  const downKeUp = []; // 下賊上
+  const upKeDown = []; // 上克下
+  for (const k of uniqueKe) {
+    const uKeD = k.isGan ? zhiKeGan(k.up, dGan) : zhiKe(k.up, k.dn);
+    const dKeU = k.isGan ? ganKeZhi(dGan, k.up) : zhiKe(k.dn, k.up);
+    if (dKeU) downKeUp.push(k);
+    else if (uKeD) upKeDown.push(k);
+  }
+
+  const isYangDay = (dGan % 2 === 0);
+  let zongMen = '', chu = 0, zhong = 0, mo = 0;
+
+  // 1. 伏吟 (diff === 0)
+  if (diff === 0) {
+    zongMen = '伏吟';
+    if (downKeUp.length > 0 || upKeDown.length > 0) {
+      chu = (downKeUp[0] || upKeDown[0]).up;
+    } else {
+      chu = isYangDay ? k1 : k3;
+    }
+    const x1 = XING_MAP[chu];
+    if (x1 === chu) { // 自刑
+      zhong = (chu === k1) ? k3 : k1;
+      const x2 = XING_MAP[zhong];
+      mo = (x2 === zhong) ? CHONG[zhong] : x2;
+    } else {
+      zhong = x1;
+      const x2 = XING_MAP[zhong];
+      mo = (x2 === zhong || x2 === chu) ? CHONG[zhong] : x2;
+    }
+    return { keList, sanchuan: [chu, zhong, mo], zongMen };
+  }
+
+  // 2. 返吟 (diff === 6)
+  if (diff === 6) {
+    if (downKeUp.length === 0 && upKeDown.length === 0) {
+      zongMen = '返吟（無依）';
+      // 驛馬發用
+      const yima = [2, 11, 8, 5][dZhi % 4];
+      chu = yima; zhong = k3; mo = k1;
+      return { keList, sanchuan: [chu, zhong, mo], zongMen };
+    }
+  }
+
+  // 3. 賊克 / 比用 / 涉害
+  const active = downKeUp.length > 0 ? downKeUp : upKeDown;
+  if (active.length === 1) {
+    zongMen = (diff === 6) ? '返吟' : (downKeUp.length > 0 ? '重審' : '元首');
+    chu = active[0].up;
+    zhong = tpOf(chu); mo = tpOf(zhong);
+    return { keList, sanchuan: [chu, zhong, mo], zongMen };
+  }
+  if (active.length > 1) {
+    const bi = active.filter(k => (k.up % 2 === 0) === isYangDay);
+    if (bi.length === 1) {
+      zongMen = (diff === 6) ? '返吟・知一' : '知一';
+      chu = bi[0].up;
+      zhong = tpOf(chu); mo = tpOf(zhong);
+      return { keList, sanchuan: [chu, zhong, mo], zongMen };
+    }
+    // 涉害：依孟仲季（寅申巳亥孟、子午卯酉仲、辰戌丑未季）簡明取用
+    zongMen = '涉害';
+    const pool = bi.length > 1 ? bi : active;
+    const rankPos = (z) => [2,5,8,11].includes(z) ? 3 : ([0,3,6,9].includes(z) ? 2 : 1);
+    pool.sort((a, b) => rankPos(b.dn) - rankPos(a.dn) || a.idx - b.idx);
+    chu = pool[0].up;
+    zhong = tpOf(chu); mo = tpOf(zhong);
+    return { keList, sanchuan: [chu, zhong, mo], zongMen };
+  }
+
+  // 4. 遙克（無賊克）
+  const yaoKeDay = uniqueKe.filter(k => k.idx !== 1 && zhiKeGan(k.up, dGan));
+  const dayKeYao = uniqueKe.filter(k => k.idx !== 1 && ganKeZhi(dGan, k.up));
+  const yaoPool = yaoKeDay.length > 0 ? yaoKeDay : dayKeYao;
+  if (yaoPool.length > 0) {
+    const bi = yaoPool.filter(k => (k.up % 2 === 0) === isYangDay);
+    const chosen = bi.length >= 1 ? bi[0] : yaoPool[0];
+    zongMen = yaoKeDay.length > 0 ? '遙克（蒿矢）' : '遙克（彈射）';
+    chu = chosen.up; zhong = tpOf(chu); mo = tpOf(zhong);
+    return { keList, sanchuan: [chu, zhong, mo], zongMen };
+  }
+
+  // 5. 八專（干寄宮與日支同位，僅兩課）
+  if (jg === dZhi) {
+    zongMen = '八專';
+    chu = isYangDay ? (k1 + 2) % 12 : (k4 - 2 + 12) % 12;
+    zhong = k1; mo = k1;
+    return { keList, sanchuan: [chu, zhong, mo], zongMen };
+  }
+
+  // 6. 別責（四課不全，僅三課）
+  if (uniqueKe.length === 3) {
+    zongMen = '別責';
+    if (isYangDay) {
+      const heGan = (dGan + 5) % 10;
+      chu = tpOf(GAN_JIGONG[heGan]);
+    } else {
+      chu = (dZhi + 4) % 12; // 支三合前一辰
+    }
+    zhong = k1; mo = k1;
+    return { keList, sanchuan: [chu, zhong, mo], zongMen };
+  }
+
+  // 7. 昴星（四課全備無賊克遙克）
+  zongMen = '昴星';
+  if (isYangDay) {
+    chu = tpOf(9); // 地盤酉上神
+    zhong = k3; mo = k1;
+  } else {
+    chu = dpOf(9); // 天盤酉下神
+    zhong = k1; mo = k3;
+  }
+  return { keList, sanchuan: [chu, zhong, mo], zongMen };
+}
+
+function detectKeTi(lr) {
+  const tags = [lr.zongMen];
+  const [c1, c2, c3] = lr.sanchuan;
+  const d1 = (c2 - c1 + 12) % 12, d2 = (c3 - c2 + 12) % 12;
+  if (d1 === 1 && d2 === 1) tags.push('進連茹');
+  if (d1 === 11 && d2 === 11) tags.push('退連茹');
+  if (d1 === 2 && d2 === 2) tags.push('順間傳');
+  if (d1 === 10 && d2 === 10) tags.push('退間傳');
+  // 勵德：貴人臨卯或酉
+  if (lr.tj.guiZhi === 3 || lr.tj.guiZhi === 9) tags.push('勵德');
+  // 登三天：順間傳且三傳皆陽或辰午申/寅辰午
+  if (d1 === 2 && d2 === 2 && c1 % 2 === 0) tags.push('登三天');
+  // 三合全局
+  const scSet = new Set([c1, c2, c3]);
+  const heGroups = [
+    [[8,0,4], '潤下局'], [[11,3,7], '曲直局'],
+    [[2,6,10], '炎上局'], [[5,9,1], '從革局']
+  ];
+  for (const [grp, name] of heGroups) {
+    if (grp.every(x => scSet.has(x))) tags.push(name);
+  }
+  // 玄胎：四孟發用傳四孟
+  if ([2,5,8,11].includes(c1) && [2,5,8,11].includes(c2) && [2,5,8,11].includes(c3)) tags.push('玄胎');
+  // 四課空亡/三傳空亡
+  if (lr.kong.includes(c1)) tags.push('初傳空亡');
+  if (lr.kong.includes(c3)) tags.push('末傳落空');
+  // 交互六害
+  const k1 = lr.keList[0].up, k3 = lr.keList[2].up, jg = GAN_JIGONG[lr.dGan];
+  if (HAI[k1] === lr.dZhi && HAI[k3] === jg) tags.push('交互六害');
+  if (LIUHE[k1] === lr.dZhi && LIUHE[k3] === jg) tags.push('交車相合');
+  return [...new Set(tags)];
+}
+
+function getShenSha(lr) {
+  const { yZhi, mZhi, dGan, dZhi, kong } = lr;
+  const yima = [2, 11, 8, 5][dZhi % 4];
+  const taohua = [9, 6, 3, 0][dZhi % 4];
+  const tianma = ((mZhi - 2 + 12) % 12 * 2 + 6) % 12; // 正月午起順行六陽
+  const dingma = (lr.xunStartZhi + 3) % 12; // 旬丁
+  const tianDeMap = [3, 6, 11, 10, 8, 5, 2, 1, 11, 10, 8, 5]; // 簡要
+  const yuePo = CHONG[mZhi];
+  const suiPo = CHONG[yZhi];
+  const poSui = [5, 1, 9][dZhi % 3];
+  const jieSha = [5, 2, 11, 8][dZhi % 4];
+  const wangShen = [11, 8, 5, 2][dZhi % 4];
+  const huaGai = [4, 1, 10, 7][dZhi % 4];
+  const sangMen = (yZhi + 2) % 12;
+  const diaoKe = (yZhi + 10) % 12;
+  const bingFu = (yZhi + 11) % 12;
+  const tianXi = [10,10,10, 1,1,1, 4,4,4, 7,7,7][((mZhi - 2 + 12) % 12)];
+  const huangEn = [7,9,11,1,3,5,7,9,11,1,3,5][((mZhi - 2 + 12) % 12)];
+  return [
+    { name:'日祿', zhi: GAN_LU[dGan] },
+    { name:'羊刃', zhi: GAN_REN[dGan] },
+    { name:'驛馬', zhi: yima },
+    { name:'天馬', zhi: tianma },
+    { name:'丁馬', zhi: dingma },
+    { name:'旬空', zhiStr: ZHI[kong[0]] + ZHI[kong[1]] },
+    { name:'咸池', zhi: taohua },
+    { name:'華蓋', zhi: huaGai },
+    { name:'劫煞', zhi: jieSha },
+    { name:'亡神', zhi: wangShen },
+    { name:'破碎', zhi: poSui },
+    { name:'天喜', zhi: tianXi },
+    { name:'皇恩', zhi: huangEn },
+    { name:'月破', zhi: yuePo },
+    { name:'歲破', zhi: suiPo },
+    { name:'喪門', zhi: sangMen },
+    { name:'弔客', zhi: diaoKe },
+    { name:'病符', zhi: bingFu }
+  ];
+}
+
+/* =====================================================================
+   《六壬全鈐》與《御定六壬》720課評註引擎（含經典原典精粹）
+   ===================================================================== */
+const CLASSIC_COMMENTARY = {
+  '丙子-11': {
+    quangqian: '交互六害，各乘脫氣。各懷彼此駔驗。傳脫初兩空中刃末財，登三天卦，傳入空鄉，豈宜前進？全無倚賴，好惡前無。',
+    keti: '重審，間傳，勵德，登三天。',
+    keyi: '交互六害，各懷駔儈，傳脫刃空，全無倚賴。',
+    jieyue: '子與未穿，巳與寅穿，干支上下交互六害。如我意欲加害於他人，不知他已先辦害我之意，此往彼來，交易險詐，非各懷駔儈而何。全賴動而得吉，庶可免咎。乃三傳初脫干氣，中作丙刃，末陷旬空，尚何恃以無恐乎。',
+    duanyue: '此重審之卦，順進間傳，為登三天之格。事主由下而上，由晦而明。君子當之有位，彌尊望彌重之象，否則為翰音登天之凶。晝占貴人立酉，宜謹身修德。夜占龍化為蛇，始榮終辱。惟初秋為得其時令，吉可卜也。',
+    fenlei: {
+      '天時': '雲蒸雷起，忽復解散，秋佔有雨。',
+      '家宅': '貧耗，內外不和，家有壞梯。',
+      '婚姻': '可合而未成。',
+      '胎產': '防有損墮。',
+      '功名': '七月吉，夜佔主廷試被斥。',
+      '求財': '費本受驚，終歸無得，秋佔有利。',
+      '疾病': '驟病易好，久病凶。',
+      '失脫': '盜物難獲，逃亡自歸。',
+      '出行': '平穩。',
+      '行人': '子辰日來，晝佔有喪車同行。',
+      '爭訟': '事達于上，卻易解散。',
+      '兵戰': '晝佔不利，夜佔不勝。'
+    },
+    bifa: '二貴皆空虛喜期，罡塞鬼戶任謀為。古鑒：己酉十月朔，卯將丑時，戊辰生人占升遷。曰：子日為關，今登天而不過關，日下有阻。白虎入宅臨父母，必主丁艱。申值旬空，行年末上又見空亡，逢空則止，運亦盡矣，後皆驗。'
+  }
+};
+
+function generateDynamicCommentary(lr) {
+  const lessonNo = ((12 - lr.diff) % 12) + 1;
+  const key = `${GAN[lr.dGan]}${ZHI[lr.dZhi]}-${lessonNo}`;
+  const titleTag = `${GAN[lr.dGan]}${ZHI[lr.dZhi]}日第${CN_NUM[lessonNo - 1]}課`;
+  if (CLASSIC_COMMENTARY[key]) {
+    return { titleTag, ...CLASSIC_COMMENTARY[key], isClassicExact: true };
+  }
+
+  const [c1, c2, c3] = lr.sanchuan;
+  const k1 = lr.keList[0].up, k2 = lr.keList[1].up, k3 = lr.keList[2].up, k4 = lr.keList[3].up;
+  const jg = GAN_JIGONG[lr.dGan];
+  const lq1 = getLiuQin(lr.dGan, c1), lq2 = getLiuQin(lr.dGan, c2), lq3 = getLiuQin(lr.dGan, c3);
+  const tj1 = TIANJIANG_FULL[lr.tj.byTianpan[c1]];
+  const tj2 = TIANJIANG_FULL[lr.tj.byTianpan[c2]];
+  const tj3 = TIANJIANG_FULL[lr.tj.byTianpan[c3]];
+  const isKong1 = lr.kong.includes(c1), isKong2 = lr.kong.includes(c2), isKong3 = lr.kong.includes(c3);
+  const isRen = (z) => z === GAN_REN[lr.dGan];
+  const isLu = (z) => z === GAN_LU[lr.dGan];
+  const ketiList = detectKeTi(lr);
+
+  // 關係判斷
+  const hasJiaoHai = HAI[k1] === lr.dZhi || HAI[k3] === jg;
+  const hasJiaoHe  = LIUHE[k1] === lr.dZhi || LIUHE[k3] === jg;
+  const hasChong   = CHONG[k1] === jg || CHONG[k3] === lr.dZhi;
+  const ganUpLQ = getLiuQin(lr.dGan, k1);
+  const zhiUpLQ = getLiuQin(lr.dGan, k3);
+
+  const qqParts = [];
+  if (hasJiaoHai) qqParts.push('干支見害，彼此懷猜');
+  else if (hasJiaoHe) qqParts.push('干支相合，交關可成');
+  else if (hasChong) qqParts.push('干支逢沖，動搖不定');
+  else qqParts.push(`干上乘${ZHI[k1]}（${ganUpLQ}），支上見${ZHI[k3]}（${zhiUpLQ}）`);
+
+  qqParts.push(`三傳${ZHI[c1]}（${lq1}${isKong1?'空':''}）、${ZHI[c2]}（${lq2}${isKong2?'空':''}）、${ZHI[c3]}（${lq3}${isKong3?'空':''}）`);
+  if (isKong3) qqParts.push('末傳入空鄉，有始無終，宜防功虧一簣');
+  else if (lq3 === '妻財' || lq3 === '父母') qqParts.push('末傳生助有情，後效可期');
+  else if (lq3 === '官鬼') qqParts.push('末傳見鬼，收尾須防官非壓力');
+  else qqParts.push('循序漸進，觀時審勢而行');
+
+  const quangqian = qqParts.join('。') + '。';
+  const keti = ketiList.join('，') + '。';
+  const keyi = `${lr.zongMen}發用，初傳${ZHI[c1]}作${lq1}乘${tj1}，中傳${ZHI[c2]}作${lq2}，末傳${ZHI[c3]}作${lq3}${isKong3?'陷空':''}，${hasJiaoHai?'內外互忌，宜守不宜攻':hasJiaoHe?'人宅相投，謀為有靠':'視旺衰空實以決進退'}。`;
+
+  const jieyue = `日干${GAN[lr.dGan]}寄${ZHI[jg]}，上乘${ZHI[k1]}（${TIANJIANG_FULL[lr.tj.byTianpan[k1]]}・${ganUpLQ}）；日支${ZHI[lr.dZhi]}，上乘${ZHI[k3]}（${TIANJIANG_FULL[lr.tj.byTianpan[k3]]}・${zhiUpLQ}）。${hasJiaoHai?'干支上下帶穿害之氣，易生暗中掣肘或溝通誤解。':hasJiaoHe?'干支交互有合，主客尚能呼應協力。':'四課各司其位，須兼察陰神以辨人心向背。'}三傳由${ZHI[c1]}（${lq1}${isKong1?'、旬空':''}${isRen(c1)?'、日刃':''}${isLu(c1)?'、日祿':''}）發端，遞傳${ZHI[c2]}（${lq2}${isKong2?'、旬空':''}），終歸${ZHI[c3]}（${lq3}${isKong3?'、旬空':''}），全程氣脈${isKong1||isKong3?'間有空陷，須待填實沖起方見實效':'連貫有序，吉凶隨天將與月令旺相而顯'}。`;
+
+  const guiDirTxt = lr.tj.forward ? '貴人順行，事體推進較為明朗順遂' : '貴人逆行，事多迂迴反覆，宜耐性周旋';
+  const duanyue = `此${lr.zongMen}之課，${ketiList.length > 1 ? '兼得' + ketiList.slice(1, 3).join('、') + '之象。' : ''}${lr.tj.isDay ? '晝占' : '夜占'}貴人立${ZHI[lr.tj.guiZhi]}，${guiDirTxt}。凡事${isKong1 ? '初起虛浮未定，切忌躁進' : '起勢明確，可依序佈局'}；${lq3 === '官鬼' ? '末傳見鬼，須謹守法度並預留退路' : (isKong3 ? '末傳落空，凡約定與利潤務必落實書面與現金' : '終局有氣，宜乘旺相時令推動')}。`;
+
+  // 十二分類占動態推演
+  const scHas = (lq) => [lq1, lq2, lq3].includes(lq);
+  const tjGood1 = TIANJIANG_NATURE[lr.tj.byTianpan[c1]] === '吉';
+  const fenlei = {
+    '天時': (ZHI_WX[c1] === '水' || ZHI_WX[c3] === '水') ? '水氣入傳，主有雨澤或陰濕多雲。' : (ZHI_WX[c1] === '火' ? '火神發用，天晴偏燥，防雷電驟熱。' : '風雲變幻，先陰後晴，視月令寒暖決之。'),
+    '家宅': hasJiaoHai ? '宅神帶害，內外易生口舌不和，宜修繕門戶並重溝通。' : (zhiUpLQ === '父母' || zhiUpLQ === '妻財' ? '支上得氣，家宅平穩安康，利整頓居家。' : '支上平平，宜防細微耗損，維持整潔為要。'),
+    '婚姻': hasJiaoHe ? '干支有合，情意相投，可望成雙。' : (hasJiaoHai || isKong3 ? '中多波折或貌合神離，宜多觀察勿急定盟。' : '平順進展，須賴長輩或媒人居中撮合。'),
+    '胎產': (scHas('子孫') && !isKong1) ? '子孫旺相入傳，母子平安順產。' : '宜定期安胎休養，防氣血勞累。',
+    '功名': (scHas('官鬼') && tjGood1 && !isKong1) ? '官星帶吉將發用，利升遷考核，名位可期。' : (isKong1 ? '名分暫時懸虛，宜靜待時機或填實之月。' : '須防同儕競爭，務實累積實績方能出線。'),
+    '求財': (scHas('妻財') && !isKong3) ? '財星現於三傳且不空，順勢經營可得實利。' : (isKong3 ? '末傳逢空，防費心勞力而利潤落空，忌重倉投機。' : '正財尚穩，偏財難求，宜守成控管成本。'),
+    '疾病': (lq1 === '官鬼' && !tjGood1) ? '病源纏綿，宜及早就醫詳查，切勿拖延。' : (scHas('子孫') ? '子孫制鬼，近病易癒，對症調養即安。' : '氣血失調之象，規律作息可漸平復。'),
+    '失脫': (Object.values(lr.tj.byTianpan).includes(9) && [c1,c2,c3].some(z => lr.tj.byTianpan[z] === 9)) ? '玄武入傳，防遺失於暗處或遭人順手取走，速向地盤方尋之。' : '多為自行誤放，近處細尋或待沖合日可得線索。',
+    '出行': (lr.zongMen.includes('返吟') || hasChong) ? '途中有變動或延誤，行前務必核對交通與備案。' : '行程大致平穩，利依計畫往吉方前行。',
+    '行人': (ketiList.includes('退連茹') || ketiList.includes('退間傳')) ? '傳象退歸，行人將近返程。' : (isKong3 ? '音信暫遲，恐仍有羈絆未即歸。' : '外務順遂，約於初末傳對應日支得訊。'),
+    '爭訟': (tjGood1 && !hasJiaoHai) ? '理直氣和，宜調解息訟，可免擴大。' : '互不相讓，耗時費神，以證據書面自保為上。',
+    '兵戰': lr.tj.isDay ? '晝占宜守正出奇，審度主客強弱而動。' : '夜占防暗中突襲，宜固守陣地、慎防誤判。'
+  };
+
+  // 畢法自動匹配
+  const bifaMatches = [];
+  if (lr.kong.includes(lr.tj.guiZhi)) bifaMatches.push('「二貴皆空虛喜期」：貴人落空，外援或高層承諾易流於形式，須以自身實力為本。');
+  if (c1 === 4 && (lr.keList[0].up === 4 || lq1 === '官鬼')) bifaMatches.push('「罡塞鬼戶任謀為」：天罡辰土臨機，宜順勢化解阻礙。');
+  if (hasJiaoHe) bifaMatches.push('「交車相合交關利」：干支上神交互六合，利於合作洽談、互通有無。');
+  if (hasJiaoHai) bifaMatches.push('「賓主不投刑在上」：主客帶穿害，合作前務必劃清權責邊界，先小人後君子。');
+  if (isKong1 && isKong3) bifaMatches.push('「前後逼迫難進退」兼「空亡為第一大竅」：事體尚在醞釀，待旬空填實或對沖之期方見轉機。');
+  if (ketiList.includes('退連茹') || ketiList.includes('退間傳')) bifaMatches.push('「退茹宜退不宜進」：此時利於收斂、撤退、結案或整理舊局，不宜盲目擴張。');
+  if (ketiList.includes('進連茹') || ketiList.includes('順間傳')) bifaMatches.push('「進茹利進不利退」：氣勢由下而上推進，利於逐步開展與長線佈局。');
+  if (bifaMatches.length === 0) {
+    bifaMatches.push('「凡占以課傳為先，年命為要」：若本命或行年上神入四課三傳，則課象必應於己身；再參照十八字疊象與旺衰，吉凶應期自明。');
+  }
+
+  return { titleTag, quangqian, keti, keyi, jieyue, duanyue, fenlei, bifa: bifaMatches.join(' ') };
+}
+
+function calcLiuRen(overrideDiff = null, overrideDate = null, overrideHour = null, overrideGui = null) {
+  const dateStr = overrideDate || document.getElementById('lrDate').value;
+  const hIdx = overrideHour !== null ? overrideHour : parseInt(document.getElementById('lrHour').value, 10);
+  const guiMode = overrideGui || document.getElementById('lrGuiMode').value;
+  const p = getPillars(dateStr, hIdx * 2, 0);
+
+  const yjSel = document.getElementById('lrYueJiang').value;
+  const yueJiang = (yjSel === 'auto' || overrideDiff !== null) ? p.yueJiangZhi : parseInt(yjSel, 10);
+  const diff = overrideDiff !== null ? overrideDiff : ((yueJiang - hIdx + 12) % 12);
+
+  const tj = buildTianJiang(p.dGan, hIdx, diff, guiMode);
+  const tjAlt = buildTianJiang(p.dGan, hIdx, diff, tj.isDay ? 'night' : 'day');
+  const zm = solveNineZongMen(p.dGan, p.dZhi, diff);
+
+  const benMing = parseInt(document.getElementById('lrBenMing').value, 10);
+  const xingNian = parseInt(document.getElementById('lrXingNian').value, 10);
+
+  currentLR = {
+    ...p, dateStr, hIdx, yueJiang, diff, tj, tjAlt,
+    keList: zm.keList, sanchuan: zm.sanchuan, zongMen: zm.zongMen,
+    benMing, xingNian
+  };
+  renderLiuRen();
+}
+
+function renderLiuRen() {
+  const lr = currentLR;
+  const lessonNo = ((12 - lr.diff) % 12) + 1;
+  document.getElementById('lrLessonBadge').textContent = `${GAN[lr.dGan]}${ZHI[lr.dZhi]}日・第${CN_NUM[lessonNo - 1]}課`;
+  document.getElementById('lrHeaderTitle').textContent = `${GAN[lr.yGan]}${ZHI[lr.yZhi]}年 ${GAN[lr.mGan]}${ZHI[lr.mZhi]}月 ${GAN[lr.dGan]}${ZHI[lr.dZhi]}日 ${GAN[lr.hGan]}${ZHI[lr.hZhi]}時`;
+  document.getElementById('lrZongMenBadge').textContent = lr.zongMen;
+
+  const yjText = `${ZHI[lr.yueJiang]}將（${ZHI_JIANG_NAME[lr.yueJiang]}）加${ZHI[lr.hIdx]}時`;
+  const kongText = `${ZHI[lr.kong[0]]}${ZHI[lr.kong[1]]}空`;
+  const guiText = `${lr.tj.isDay ? '晝貴' : '夜貴'}（${ZHI[lr.tj.guiZhi]}・${lr.tj.forward ? '順' : '逆'}）`;
+  document.getElementById('lrMetaStrip').innerHTML = `
+    <span class="badge">${yjText}</span>
+    <span class="badge badge-red">${kongText}</span>
+    <span class="badge badge-blue">${guiText}</span>
+    <span class="badge badge-gold">本命:${ZHI[lr.benMing]} / 行年:${ZHI[lr.xingNian]}</span>
+  `;
+
+  // 三傳
+  const labels = ['初傳（始）', '中傳（中）', '末傳（終）'];
+  document.getElementById('lrSanChuan').innerHTML = lr.sanchuan.map((z, i) => {
+    const tjIdx = lr.tj.byTianpan[z];
+    const lq = getLiuQin(lr.dGan, z);
+    const dg = getDunGan(lr.xunStartZhi, z);
+    const isK = lr.kong.includes(z);
+    return `<div class="chuan-item">
+      <div class="chuan-tag">${labels[i]}・${lq}</div>
+      <div class="chuan-main wx-${ZHI_WX[z]}">${dg}${ZHI[z]}${isK ? '<span class="kong-tag">空</span>' : ''}</div>
+      <div class="chuan-sub">${TIANJIANG_FULL[tjIdx]}（${TIANJIANG_NATURE[tjIdx]}）</div>
+    </div>`;
+  }).join('');
+
+  // 四課 (1課在右 -> 4課在左 via CSS rtl)
+  const keNames = ['一課・干上', '二課・干陰', '三課・支上', '四課・支陰'];
+  document.getElementById('lrSiKe').innerHTML = lr.keList.map((k, i) => {
+    const tjIdx = lr.tj.byTianpan[k.up];
+    const dnTxt = k.isGan ? GAN[lr.dGan] : ZHI[k.dn];
+    const isK = lr.kong.includes(k.up);
+    return `<div class="sike-cell">
+      <div class="chuan-tag">${keNames[i]}</div>
+      <div class="top-j">${TIANJIANG[tjIdx]}</div>
+      <div class="up-z wx-${ZHI_WX[k.up]}">${ZHI[k.up]}${isK ? '<span class="kong-tag">空</span>' : ''}</div>
+      <div class="dn-z">${dnTxt}</div>
+    </div>`;
+  }).join('');
+
+  // 4x4 天地盤（傳統方位：上南巳午未申，右西酉戌，下北亥子丑寅，左東卯辰）
+  const layout = [
+    5, 6, 7, 8,
+    4, -1, -1, 9,
+    3, -1, -1, 10,
+    2, 1, 0, 11
+  ];
+  let panHtml = '';
+  let centerAdded = false;
+  for (let i = 0; i < 16; i++) {
+    const dp = layout[i];
+    if (dp === -1) {
+      if (!centerAdded) {
+        centerAdded = true;
+        panHtml += `<div class="td-cell center-cell">
+          <div style="font-family:var(--font-serif);font-size:17px;font-weight:700;color:var(--accent-text);">青易天地盤</div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:4px;">${GAN[lr.dGan]}${ZHI[lr.dZhi]}日・${ZHI[lr.yueJiang]}將</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">上神 / 天盤・下神 / 地盤</div>
+        </div>`;
+      }
+      continue;
+    }
+    const tp = (dp + lr.diff) % 12;
+    const tjIdx = lr.tj.byTianpan[tp];
+    const dg = getDunGan(lr.xunStartZhi, tp);
+    const isK = lr.kong.includes(tp);
+    const isBM = dp === lr.benMing;
+    const isXN = dp === lr.xingNian;
+    panHtml += `<div class="td-cell" data-dp="${dp}" onclick="inspectPalace(${dp})">
+      <div class="td-top"><span>${TIANJIANG[tjIdx]}</span><span>${dg}${isK ? '空' : ''}</span></div>
+      <div class="td-mid wx-${ZHI_WX[tp]}">${ZHI[tp]}</div>
+      <div class="td-bot"><span>地${ZHI[dp]}</span><span>${isBM ? '命' : ''}${isXN ? '年' : ''}</span></div>
+    </div>`;
+  }
+  document.getElementById('lrTianDiPan').innerHTML = panHtml;
+  inspectPalace(GAN_JIGONG[lr.dGan]);
+
+  // 輔助（五要權衡 & 陰陽雙將）
+  const isYang = lr.dGan % 2 === 0;
+  const scStr = lr.sanchuan.map(z => ZHI[z]).join(' → ');
+  document.getElementById('lrWuYaoContent').innerHTML = `
+    <div style="font-size:14px;line-height:1.8;">
+      <div><strong>1. 彼我（客主）：</strong>日干 <strong>${GAN[lr.dGan]}</strong> 為我／占人，日支 <strong>${ZHI[lr.dZhi]}</strong> 為他人／事體環境；三傳 <strong>${scStr}</strong> 為事件演變。</div>
+      <div><strong>2. 有關與無關（陰陽分課）：</strong>本日為<strong>${isYang ? '陽日' : '陰日'}</strong>，若占自身獨立事或射覆，重點先看<strong>${isYang ? '干上兩課（一、二課）' : '支上兩課（三、四課）'}</strong>。</div>
+      <div><strong>3. 內外與人心：</strong>陽神（一、三課）主外表與公事；陰神（二、四課）主內心與暗情。二課 <strong>${ZHI[lr.keList[1].up]}</strong> 乘 <strong>${TIANJIANG_FULL[lr.tj.byTianpan[lr.keList[1].up]]}</strong>，四課 <strong>${ZHI[lr.keList[3].up]}</strong> 乘 <strong>${TIANJIANG_FULL[lr.tj.byTianpan[lr.keList[3].up]]}</strong>。</div>
+      <div><strong>4. 始終（年命為先）：</strong>本命 <strong>${ZHI[lr.benMing]}</strong> 上乘 <strong>${ZHI[(lr.benMing + lr.diff) % 12]}</strong>（${TIANJIANG_FULL[lr.tj.byTianpan[(lr.benMing + lr.diff) % 12]]}）；行年 <strong>${ZHI[lr.xingNian]}</strong> 上乘 <strong>${ZHI[(lr.xingNian + lr.diff) % 12]}</strong>（${TIANJIANG_FULL[lr.tj.byTianpan[(lr.xingNian + lr.diff) % 12]]}）。</div>
+      <div><strong>5. 遲速與難易：</strong>天乙<strong>${lr.tj.forward ? '順行' : '逆行'}</strong>，課體屬 <strong>${lr.zongMen}</strong>；${lr.kong.includes(lr.sanchuan[0]) ? '初傳落空，事多延遲反覆，宜待出空填實。' : '初傳不空，動象較為直接明確。'}</div>
+    </div>
+  `;
+
+  document.getElementById('lrDayNightCompare').innerHTML = `
+    <div style="font-size:13.5px;line-height:1.75;">
+      <div><strong>主用（${lr.tj.isDay ? '晝將' : '夜將'}）：</strong>初傳${ZHI[lr.sanchuan[0]]}乘<strong>${TIANJIANG_FULL[lr.tj.byTianpan[lr.sanchuan[0]]]}</strong>、中傳${ZHI[lr.sanchuan[1]]}乘<strong>${TIANJIANG_FULL[lr.tj.byTianpan[lr.sanchuan[1]]]}</strong>、末傳${ZHI[lr.sanchuan[2]]}乘<strong>${TIANJIANG_FULL[lr.tj.byTianpan[lr.sanchuan[2]]]}</strong>。</div>
+      <div style="margin-top:6px;"><strong>參看（${lr.tjAlt.isDay ? '晝將' : '夜將'}・隱微面）：</strong>初傳${ZHI[lr.sanchuan[0]]}乘<strong>${TIANJIANG_FULL[lr.tjAlt.byTianpan[lr.sanchuan[0]]]}</strong>、中傳${ZHI[lr.sanchuan[1]]}乘<strong>${TIANJIANG_FULL[lr.tjAlt.byTianpan[lr.sanchuan[1]]]}</strong>、末傳${ZHI[lr.sanchuan[2]]}乘<strong>${TIANJIANG_FULL[lr.tjAlt.byTianpan[lr.sanchuan[2]]]}</strong>。</div>
+      <div class="muted" style="margin-top:6px;">講義心法：知晝亦知夜，方能看穿表面和氣背後的真實盤算。</div>
+    </div>
+  `;
+
+  // 神煞
+  const ssList = getShenSha(lr);
+  document.getElementById('lrSsMeta').textContent = `${ZHI[lr.kong[0]]}${ZHI[lr.kong[1]]}空`;
+  document.getElementById('lrShenShaGrid').innerHTML = ssList.map(s => `
+    <div class="ss-chip"><span>${s.name}</span><strong>${s.zhiStr || ZHI[s.zhi]}</strong></div>
+  `).join('');
+  document.getElementById('lrNineBaoSha').innerHTML = `
+    <div><strong>九寶（吉氣關竅）：</strong>德、合、奇、儀、祿（${ZHI[GAN_LU[lr.dGan]]}）、馬（${ZHI[[2,11,8,5][lr.dZhi%4]]}）、生、旺、貴（${ZHI[lr.tj.guiZhi]}）。</div>
+    <div style="margin-top:4px;"><strong>九煞（凶氣關竅）：</strong>沖（${ZHI[CHONG[lr.dZhi]]}）、破（${ZHI[PO[lr.dZhi]]}）、刑（${ZHI[XING_MAP[lr.dZhi]]}）、害（${ZHI[HAI[lr.dZhi]]}）、墓（${ZHI[MU_WX[GAN_WX[lr.dGan]]]}）、鬼、空（${ZHI[lr.kong[0]]}${ZHI[lr.kong[1]]}）、敗、絕。</div>
+  `;
+
+  // 評註（對齊截圖《六壬全鈐》與《御定六壬》雙卡樣式）
+  const cm = generateDynamicCommentary(lr);
+  const flHtml = Object.entries(cm.fenlei).map(([k, v]) => `
+    <div class="cm-cat-item"><span class="cm-cat-lbl">${k}：</span>${v}</div>
+  `).join('');
+
+  document.getElementById('lrCommentaryContainer').innerHTML = `
+    <div class="commentary-card">
+      <div class="cm-header">
+        《六壬全鈐》 ${cm.titleTag}
+        <button class="cm-help-btn" onclick="openModal()" aria-label="評註說明">?</button>
+      </div>
+      <div class="cm-body">${cm.quangqian}</div>
+    </div>
+
+    <div class="commentary-card">
+      <div class="cm-header">《御定六壬》 ${cm.titleTag}</div>
+      <div class="cm-subbar">課體</div>
+      <div class="cm-body">${cm.keti}</div>
+
+      <div class="cm-subbar">課義</div>
+      <div class="cm-body">${cm.keyi}</div>
+
+      <div class="cm-subbar">解曰</div>
+      <div class="cm-body">${cm.jieyue}</div>
+
+      <div class="cm-subbar">斷曰</div>
+      <div class="cm-body">${cm.duanyue}</div>
+
+      <div class="cm-subbar">分類占</div>
+      <div class="cm-body">${flHtml}</div>
+
+      <div class="cm-subbar">畢法云</div>
+      <div class="cm-body">${cm.bifa}</div>
+    </div>
+  `;
+}
+
+function inspectPalace(dp) {
+  const lr = currentLR;
+  document.querySelectorAll('.td-cell[data-dp]').forEach(el => {
+    el.classList.toggle('selected', parseInt(el.dataset.dp, 10) === dp);
+  });
+  const tp = (dp + lr.diff) % 12;
+  const tjIdx = lr.tj.byTianpan[tp];
+  const tjBen = TIANJIANG_BENJIA[tjIdx];
+  const dg = getDunGan(lr.xunStartZhi, tp);
+  const rel = [];
+  if (CHONG[tp] === dp) rel.push('相沖');
+  if (LIUHE[tp] === dp) rel.push('六合');
+  if (HAI[tp] === dp) rel.push('六害');
+  if (PO[tp] === dp) rel.push('相破');
+  if (XING_MAP[tp] === dp) rel.push('相刑');
+  if (lr.kong.includes(tp)) rel.push('旬空');
+  if (tp === GAN_LU[lr.dGan]) rel.push('日祿');
+  if (tp === GAN_REN[lr.dGan]) rel.push('羊刃');
+  const wxRel = getWuXingRel(ZHI_WX[tp], ZHI_WX[dp]);
+  const cs = getChangSheng(lr.dGan, tp, 'yinyang');
+  document.getElementById('lrPalaceDetail').innerHTML = `
+    <div class="card-title">
+      <span>地盤【${ZHI[dp]}】宮・三層疊象</span>
+      <span class="badge">${BAGUA_ZHI[dp]}</span>
+    </div>
+    <div style="font-size:14px;line-height:1.8;">
+      <div><strong>上層（天將原神）：</strong>${TIANJIANG_FULL[tjIdx]}（本家 ${ZHI[tjBen]}・${TIANJIANG_NATURE[tjIdx]}將）</div>
+      <div><strong>中層（天盤上神）：</strong>${dg}${ZHI[tp]}（${ZHI_WX[tp]}・${getLiuQin(lr.dGan, tp)}・日干十二運：<strong>${cs}</strong>）</div>
+      <div><strong>下層（地盤下神）：</strong>${ZHI[dp]}（${ZHI_WX[dp]}）→ 上下五行：上${wxRel}下</div>
+      <div style="margin-top:6px;"><strong>十八字關鍵象：</strong>${rel.length ? rel.map(r => `<span class="badge badge-gold" style="margin-right:4px;">${r}</span>`).join('') : '<span class="muted">無顯著刑沖合害，以生克旺衰論</span>'}</div>
+    </div>
+  `;
+}
+
+function loadSampleBingZi() {
+  // 範例：2026-12-08 為丙辰日？直接找一個丙子日：2026-10-19 (確認：2026-12-01是己酉(5,9)，往前43天=2026-10-19 -> (5-43)%10=2(丙), (9-43)%12=2(寅)? 往前43天: 9-43=-34≡2(寅)。要丙子(2,0)：從己酉(5,9)往後+7天? (5+7)%10=2(丙), (9+7)%12=4(辰)。(5+27)%10=2(丙), (9+27)%12=0(子)！2026-12-01 + 27天 = 2026-12-28 丙子日！)
+  document.getElementById('lrDate').value = '2026-12-28';
+  document.getElementById('lrHour').value = '0'; // 子時
+  document.getElementById('lrYueJiang').value = '2'; // 寅將加子時 -> diff=2 -> 丙子日第十一課
+  document.getElementById('lrGuiMode').value = 'day';
+  calcLiuRen(2, '2026-12-28', 0, 'day');
+  switchLrTab('comment');
+  showToast('已載入經典範例：丙子日第十一課（重審・登三天）');
+}
+
+/* =====================================================================
+   檔案本機儲存 (localStorage)
+   ===================================================================== */
+const STORAGE_KEY = 'qingyi_lr_cases_v1';
+function getCases() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+}
+function saveCurrentLrCase() {
+  if (!currentLR) return;
+  const note = (document.getElementById('lrCaseNote').value || '').trim() || `${GAN[currentLR.dGan]}${ZHI[currentLR.dZhi]}日占課`;
+  const list = getCases();
+  list.unshift({
+    id: Date.now(),
+    note,
+    dateStr: currentLR.dateStr,
+    hIdx: currentLR.hIdx,
+    diff: currentLR.diff,
+    guiMode: currentLR.tj.isDay ? 'day' : 'night',
+    gz: `${GAN[currentLR.dGan]}${ZHI[currentLR.dZhi]}日・${currentLR.zongMen}`,
+    sc: currentLR.sanchuan.map(z => ZHI[z]).join('')
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 60)));
+  document.getElementById('lrCaseNote').value = '';
+  renderArchiveList();
+  showToast('已儲存至本機檔案庫');
+}
+function renderArchiveList() {
+  const list = getCases();
+  const el = document.getElementById('lrArchiveList');
+  if (!list.length) {
+    el.innerHTML = '<div class="muted">尚無已儲存課例。起課後點擊「儲存檔案」即可離線永久保存。</div>';
+    return;
+  }
+  el.innerHTML = list.map(c => `
+    <div class="case-item">
+      <div>
+        <div style="font-weight:700;">${c.note}</div>
+        <div class="muted">${c.dateStr} ${ZHI[c.hIdx]}時｜${c.gz}｜三傳：${c.sc}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-primary" onclick="loadCase(${c.id})">載入</button>
+        <button class="btn btn-sm" onclick="deleteCase(${c.id})">刪</button>
+      </div>
+    </div>
+  `).join('');
+}
+function loadCase(id) {
+  const c = getCases().find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('lrDate').value = c.dateStr;
+  document.getElementById('lrHour').value = String(c.hIdx);
+  document.getElementById('lrGuiMode').value = c.guiMode;
+  calcLiuRen(c.diff, c.dateStr, c.hIdx, c.guiMode);
+  switchLrTab('pan');
+  showToast('已載入檔案：' + c.note);
+}
+function deleteCase(id) {
+  const list = getCases().filter(x => x.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  renderArchiveList();
+}
+
+/* =====================================================================
+   八字命書引擎
+   ===================================================================== */
+let lastBaZi = null;
+function calcBaZi() {
+  const dateStr = document.getElementById('bzDate').value;
+  const timeStr = document.getElementById('bzTime').value || '12:00';
+  const [hh, mm] = timeStr.split(':').map(Number);
+  const gender = document.getElementById('bzGender').value;
+  const csRule = document.getElementById('bzCSRule').value;
+  const flowYear = parseInt(document.getElementById('bzFlowYear').value, 10) || 2027;
+  const p = getPillars(dateStr, hh, mm);
+  lastBaZi = { ...p, dateStr, timeStr, gender, csRule, flowYear };
+
+  const cols = [
+    { lbl:'年柱', g:p.yGan, z:p.yZhi },
+    { lbl:'月柱', g:p.mGan, z:p.mZhi },
+    { lbl:'日柱（日主）', g:p.dGan, z:p.dZhi },
+    { lbl:'時柱', g:p.hGan, z:p.hZhi }
+  ];
+  document.getElementById('bzMetaBadge').textContent = `${gender==='M'?'乾造':'坤造'}・旬空${ZHI[p.kong[0]]}${ZHI[p.kong[1]]}`;
+
+  document.getElementById('bzPillars').innerHTML = cols.map((c, idx) => {
+    const ss = idx === 2 ? '日主' : getShiShen(p.dGan, c.g);
+    const ssMeta = idx === 2 ? '元神' : (SHISHEN_INFO[ss]?.meta || '');
+    const cs = getChangSheng(p.dGan, c.z, csRule);
+    return `<div class="pillar-box">
+      <div class="pillar-lbl">${c.lbl}</div>
+      <div style="font-size:12px;font-weight:700;color:var(--accent-text);">${ss}</div>
+      <div class="pillar-gz"><span class="wx-${GAN_WX[c.g]}">${GAN[c.g]}</span><span class="wx-${ZHI_WX[c.z]}">${ZHI[c.z]}</span></div>
+      <div class="pillar-meta">${ssMeta}</div>
+      <div class="pillar-meta">十二運：<strong>${cs}</strong></div>
+    </div>`;
+  }).join('');
+
+  // 五行統計
+  const wxCnt = {'木':0,'火':0,'土':0,'金':0,'水':0};
+  cols.forEach(c => { wxCnt[GAN_WX[c.g]]++; wxCnt[ZHI_WX[c.z]]++; });
+  document.getElementById('bzWxSummary').innerHTML = Object.entries(wxCnt).map(([k, v]) =>
+    `<span class="badge" style="margin-right:6px;"><span class="wx-${k}">${k}</span>：${v}</span>`
+  ).join('');
+
+  // 大運：陽男陰女順排，陰男陽女逆排
+  const forward = (p.yGan % 2 === 0 && gender === 'M') || (p.yGan % 2 === 1 && gender === 'F');
+  const birthYear = parseInt(dateStr.split('-')[0], 10);
+  const startAge = 5;
+  const dayunList = [];
+  for (let i = 1; i <= 8; i++) {
+    const dg = forward ? (p.mGan + i) % 10 : (p.mGan - i + 10) % 10;
+    const dz = forward ? (p.mZhi + i) % 12 : (p.mZhi - i + 12) % 12;
+    const age = startAge + (i - 1) * 10;
+    dayunList.push({ dg, dz, age, yr: birthYear + age });
+  }
+  const fyGan = ((flowYear - 4) % 10 + 10) % 10;
+  const fyZhi = ((flowYear - 4) % 12 + 12) % 12;
+
+  document.getElementById('bzDayunRow').innerHTML = dayunList.map(d => {
+    const active = flowYear >= d.yr && flowYear < d.yr + 10;
+    return `<div class="pillar-box" style="min-width:74px;${active ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+      <div class="pillar-lbl">${d.age}歲・${d.yr}</div>
+      <div style="font-family:var(--font-serif);font-size:18px;font-weight:700;">${GAN[d.dg]}${ZHI[d.dz]}</div>
+      <div class="pillar-meta">${getShiShen(p.dGan, d.dg)}</div>
+    </div>`;
+  }).join('');
+
+  // 流年互動檢核
+  const hits = [];
+  cols.forEach(c => {
+    if (CHONG[fyZhi] === c.z) hits.push(`流年${ZHI[fyZhi]}與${c.lbl}${ZHI[c.z]}【正沖】`);
+    if (LIUHE[fyZhi] === c.z) hits.push(`流年${ZHI[fyZhi]}與${c.lbl}${ZHI[c.z]}【六合】`);
+    if (HAI[fyZhi] === c.z)   hits.push(`流年${ZHI[fyZhi]}與${c.lbl}${ZHI[c.z]}【相害】`);
+    if (XING_MAP[fyZhi] === c.z) hits.push(`流年${ZHI[fyZhi]}與${c.lbl}${ZHI[c.z]}【相刑】`);
+  });
+  document.getElementById('bzFlowDetail').innerHTML = `
+    <div><strong>檢視流年：</strong>${flowYear} ${GAN[fyGan]}${ZHI[fyZhi]}年（流年天干為日主 <strong>${getShiShen(p.dGan, fyGan)}</strong>）</div>
+    <div style="margin-top:4px;"><strong>原局刑沖合害：</strong>${hits.length ? hits.join('；') : '原局無顯著刑沖，流年氣場相對平緩。'}</div>
+  `;
+
+  // 典籍架構命書
+  const mSS = getShiShen(p.dGan, p.mGan);
+  const report = [
+    `【青易・八字命書摘要】`,
+    `命造：${gender==='M'?'乾造':'坤造'}｜西曆 ${dateStr} ${timeStr}`,
+    `四柱：${GAN[p.yGan]}${ZHI[p.yZhi]}年　${GAN[p.mGan]}${ZHI[p.mZhi]}月　${GAN[p.dGan]}${ZHI[p.dZhi]}日　${GAN[p.hGan]}${ZHI[p.hZhi]}時（旬空：${ZHI[p.kong[0]]}${ZHI[p.kong[1]]}）`,
+    `十二長生規則：${csRule==='yinyang'?'陽順陰逆正法':'陰陽同生同死對照'}`,
+    ``,
+    `一、原局氣象與十神心性`,
+    `日主 ${GAN[p.dGan]}（${GAN_WX[p.dGan]}）生於 ${ZHI[p.mZhi]} 月，月干透 ${GAN[p.mGan]}（${mSS}・${SHISHEN_INFO[mSS]?.meta||''}），核心特質傾向「${SHISHEN_INFO[mSS]?.trait||''}」。`,
+    `五行分布：木${wxCnt['木']}、火${wxCnt['火']}、土${wxCnt['土']}、金${wxCnt['金']}、水${wxCnt['水']}。`,
+    ``,
+    `二、大運流向（${forward?'順排':'逆排'}）`,
+    dayunList.map(d => `${d.age}歲(${d.yr}) ${GAN[d.dg]}${ZHI[d.dz]}`).join(' → '),
+    ``,
+    `三、${flowYear} ${GAN[fyGan]}${ZHI[fyZhi]} 流年提醒`,
+    hits.length ? hits.join('；') + '。逢沖宜主動整理節奏、預留緩衝；逢合利於協作落地。' : '本年無劇烈刑沖，宜穩步推進本業與健康作息。'
+  ].join('\n');
+  document.getElementById('bzReportText').textContent = report;
+}
+
+function copyBaZiReport() {
+  const txt = document.getElementById('bzReportText').textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('命書已複製到剪貼簿'));
+  } else {
+    const ta = document.createElement('textarea'); ta.value = txt;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    showToast('命書已複製');
+  }
+}
+
+/* =====================================================================
+   通神訣工具箱（十八字矩陣 + 推數器 + 干支互換）
+   ===================================================================== */
+const SHA9 = ['沖','破','刑','害','墓','鬼','空','敗','絕'];
+const BAO9 = ['德','合','奇','儀','祿','馬','生','旺','貴'];
+const WORD_DESC = {
+  '沖':'變動衝散、對立衝突','破':'破損裂痕、資金耗散','刑':'折磨糾結、法規壓迫',
+  '害':'暗中拆台、彼此猜忌','墓':'蒙蔽停滯、困守不前','鬼':'壓力病根、外來侵擾',
+  '空':'虛而不實、暫緩落空','敗':'敗壞失德、耗損元氣','絕':'氣數退盡、斷絕轉折',
+  '德':'化解災厄、寬厚有情','合':'協作結合、羈絆牽連','奇':'出奇制勝、貴人轉機',
+  '儀':'正規體制、明朗有度','祿':'實利俸祿、衣食根基','馬':'奔波遷動、快速應驗',
+  '生':'生機源頭、長輩庇護','旺':'能量充沛、氣勢當令','貴':'高層助力、逢凶化吉'
+};
+
+function renderMatrix18(mode) {
+  ['btnM9Sha','btnM9Bao','btnMMix'].forEach(id => document.getElementById(id).classList.remove('btn-primary'));
+  document.getElementById(mode==='sha'?'btnM9Sha':mode==='bao'?'btnM9Bao':'btnMMix').classList.add('btn-primary');
+  const rows = mode === 'bao' ? BAO9 : SHA9;
+  const cols = mode === 'sha' ? SHA9 : BAO9;
+  let html = '<table class="matrix-tbl"><thead><tr><th>上＼下</th>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+  rows.forEach(r => {
+    html += `<tr><th>${r}</th>` + cols.map(c => {
+      if (r === c) return '<td style="color:var(--text-muted);">—</td>';
+      return `<td onclick="explain18('${r}','${c}',this)">${c}${r}</td>`;
+    }).join('') + '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('matrix18Container').innerHTML = html;
+}
+function explain18(up, dn, tdEl) {
+  document.querySelectorAll('.matrix-tbl td.active-cell').forEach(el => el.classList.remove('active-cell'));
+  if (tdEl) tdEl.classList.add('active-cell');
+  document.getElementById('matrix18Explain').innerHTML = `
+    <strong>【${dn}${up}】疊象解析</strong>（上神：${up} × 下神：${dn}）<br>
+    ・<strong>表層動象（上神「${up}」）：</strong>${WORD_DESC[up]}<br>
+    ・<strong>底層根基（下神「${dn}」）：</strong>${WORD_DESC[dn]}<br>
+    ・<strong>綜合推象：</strong>先見「${dn}」之底蘊，再疊加「${up}」之作用；實斷時須再核對天將吉凶與月令旺衰。
+  `;
+}
+function randomQuiz18() {
+  const all = [...SHA9, ...BAO9];
+  const a = all[Math.floor(Math.random() * all.length)];
+  let b = all[Math.floor(Math.random() * all.length)];
+  while (b === a) b = all[Math.floor(Math.random() * all.length)];
+  explain18(a, b, null);
+  showToast(`隨堂題：試推【${b}${a}】之象`);
+}
+function updateNumCalc() {
+  const g = parseInt(document.getElementById('numGan').value, 10);
+  const z = parseInt(document.getElementById('numZhi').value, 10);
+  const st = document.getElementById('numState').value;
+  const txSum = TAIXUAN_GAN[g] + TAIXUAN_ZHI[z];
+  const mult = st === 'wang' ? '（旺相可取原數或進位十倍／百倍）' : (st === 'xiu' ? `（休囚減半約 ${Math.round(txSum/2)}）` : `（死絕取尾數 ${txSum % 10} 或極小值）`);
+  document.getElementById('numResult').innerHTML = `
+    <div><strong>干支：</strong>${GAN[g]}${ZHI[z]}（天干${GAN_WX[g]}／地支${ZHI_WX[z]}）</div>
+    <div><strong>太玄數：</strong>${GAN[g]}(${TAIXUAN_GAN[g]}) ＋ ${ZHI[z]}(${TAIXUAN_ZHI[z]}) ＝ <strong>${txSum}</strong> ${mult}</div>
+    <div><strong>河圖五行數：</strong>天干${GAN_WX[g]}（${HETU_WX[GAN_WX[g]]}）｜地支${ZHI_WX[z]}（${HETU_WX[ZHI_WX[z]]}）</div>
+  `;
+}
+
+/* =====================================================================
+   協紀辨方擇日曆
+   ===================================================================== */
+const JIANCHU = ['建','除','滿','平','定','執','破','危','成','收','開','閉'];
+const JC_INFO = {
+  '建':{ lvl:'平', desc:'宜出行、上任、啟始；忌動土開倉。' },
+  '除':{ lvl:'吉', desc:'宜解除、掃舍、求醫、斷捨離；忌遠行。' },
+  '滿':{ lvl:'平', desc:'宜祈福、簽約、入庫；忌訴訟服藥。' },
+  '平':{ lvl:'平', desc:'宜日常修繕、平穩辦事。' },
+  '定':{ lvl:'吉', desc:'宜談定正事、簽約、出發、會友。' },
+  '執':{ lvl:'平', desc:'宜執行既有計畫、捕盜捉賊；忌移徙。' },
+  '破':{ lvl:'凶', desc:'月破日！諸事多阻，大事緩辦，僅宜拆舊。' },
+  '危':{ lvl:'平', desc:'宜安床敬神；忌登高行船冒險。' },
+  '成':{ lvl:'吉', desc:'宜開業、啟動、慶祝、嫁娶、立券。' },
+  '收':{ lvl:'平', desc:'宜收債、納財、入學；忌安葬出行。' },
+  '開':{ lvl:'吉', desc:'宜開市、談判、旅行、求財、拜訪貴人。' },
+  '閉':{ lvl:'凶', desc:'宜靜養、補垣塞穴；忌開業出行與重大決策。' }
+};
+
+function renderZeRi() {
+  const yr = parseInt(document.getElementById('zrYear').value, 10) || 2027;
+  const mo = parseInt(document.getElementById('zrMonth').value, 10) || 1;
+  const userZhi = parseInt(document.getElementById('zrUserZhi').value, 10);
+  document.getElementById('zrMonthBadge').textContent = `${yr}年 ${mo}月`;
+
+  const firstDow = new Date(yr, mo - 1, 1).getDay();
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  let html = ['日','一','二','三','四','五','六'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < firstDow; i++) html += '<div></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${yr}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const p = getPillars(ds, 12, 0);
+    const jcIdx = (p.dZhi - p.mZhi + 12) % 12;
+    const jc = JIANCHU[jcIdx];
+    const isChongUser = userZhi >= 0 && CHONG[p.dZhi] === userZhi;
+    const isHeUser = userZhi >= 0 && LIUHE[p.dZhi] === userZhi;
+    let cls = '';
+    if (isChongUser || jc === '破' || jc === '閉') cls = 'warn';
+    else if (JC_INFO[jc].lvl === '吉' || isHeUser) cls = 'good';
+    if (ds === todayStr) cls += ' today';
+
+    html += `<div class="cal-day ${cls}" onclick="showZeRiDay('${ds}',${p.dGan},${p.dZhi},${p.mZhi},'${jc}',${userZhi})">
+      <div class="cal-dnum">${d}</div>
+      <div class="cal-dgz">${GAN[p.dGan]}${ZHI[p.dZhi]}</div>
+      <div class="cal-djc">${jc}${isChongUser?'⚡':(isHeUser?'♥':'')}</div>
+    </div>`;
+  }
+  document.getElementById('zrCalGrid').innerHTML = html;
+}
+function showZeRiDay(ds, dg, dz, mz, jc, userZhi) {
+  const info = JC_INFO[jc];
+  const rel = userZhi < 0 ? '未設定命主日支' :
+    (CHONG[dz] === userZhi ? '⚠️ 與命主日支【正沖】，大事宜避！' :
+     LIUHE[dz] === userZhi ? '✨ 與命主日支【六合】，貴人順心！' :
+     HAI[dz] === userZhi   ? '△ 與命主日支【相害】，留意細節溝通。' : '與命主日支平和無沖。');
+  document.getElementById('zrDayDetail').innerHTML = `
+    <div class="card-title"><span>${ds}・${GAN[dg]}${ZHI[dz]}日（${jc}日）</span><span class="badge ${info.lvl==='凶'?'badge-red':''}">${info.lvl}</span></div>
+    <div style="font-size:14px;line-height:1.75;">
+      <div><strong>建除十二神（${jc}）：</strong>${info.desc}</div>
+      <div><strong>命主連動檢核：</strong>${rel}</div>
+    </div>
+  `;
+}
+function syncUserZhiFromBaZi() {
+  if (!lastBaZi) calcBaZi();
+  document.getElementById('zrUserZhi').value = String(lastBaZi.dZhi);
+  renderZeRi();
+  showToast(`已帶入八字日支：${ZHI[lastBaZi.dZhi]}`);
+}
+
+/* =====================================================================
+   UI 切換與初始化
+   ===================================================================== */
+function switchModule(mod) {
+  ['liuren','bazi','tools','zeri'].forEach(m => {
+    document.getElementById('mod-' + m).classList.toggle('hidden', m !== mod);
+  });
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.mod === mod);
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function switchLrTab(tab) {
+  ['pan','aux','shensha','comment','archive'].forEach(t => {
+    document.getElementById('lrtab-' + t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.sub-tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.lrtab === tab);
+  });
+  if (tab === 'archive') renderArchiveList();
+}
+function toggleTheme() {
+  const html = document.documentElement;
+  const dark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.getElementById('btnTheme').textContent = dark ? '☀ 雅白' : '☾ 夜觀';
+  localStorage.setItem('qingyi_theme', dark ? 'light' : 'dark');
+}
+function openModal() { document.getElementById('helpModal').classList.add('open'); }
+function closeModal() { document.getElementById('helpModal').classList.remove('open'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function setLrNow() {
+  const now = new Date();
+  const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  document.getElementById('lrDate').value = ds;
+  document.getElementById('lrHour').value = String(Math.floor(((now.getHours() + 1) % 24) / 2));
+  document.getElementById('lrYueJiang').value = 'auto';
+  document.getElementById('lrGuiMode').value = 'auto';
+  calcLiuRen();
+}
+
+(function init() {
+  if (localStorage.getItem('qingyi_theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('btnTheme').textContent = '☾ 夜觀';
+  }
+  const hourSel = document.getElementById('lrHour');
+  ZHI.forEach((z, i) => {
+    const startH = (i * 2 + 23) % 24, endH = (i * 2 + 1) % 24;
+    hourSel.innerHTML += `<option value="${i}">${z}時（${String(startH).padStart(2,'0')}:00-${String(endH).padStart(2,'0')}:59）</option>`;
+  });
+  const yjSel = document.getElementById('lrYueJiang');
+  yjSel.innerHTML = '<option value="auto">自動依太陽中氣</option>' + ZHI.map((z, i) => `<option value="${i}">${z}將（${ZHI_JIANG_NAME[i]}）</option>`).join('');
+
+  const bmSel = document.getElementById('lrBenMing'), xnSel = document.getElementById('lrXingNian'), uzSel = document.getElementById('zrUserZhi');
+  uzSel.innerHTML = '<option value="-1">不指定</option>';
+  ZHI.forEach((z, i) => {
+    bmSel.innerHTML += `<option value="${i}" ${i===4?'selected':''}>${z}</option>`;
+    xnSel.innerHTML += `<option value="${i}" ${i===4?'selected':''}>${z}</option>`;
+    uzSel.innerHTML += `<option value="${i}">${z}</option>`;
+  });
+
+  document.getElementById('numGan').innerHTML = GAN.map((g,i)=>`<option value="${i}">${g}（${GAN_WX[i]}）</option>`).join('');
+  document.getElementById('numZhi').innerHTML = ZHI.map((z,i)=>`<option value="${i}">${z}（${ZHI_WX[i]}）</option>`).join('');
+  ['numGan','numZhi','numState'].forEach(id => document.getElementById(id).addEventListener('change', updateNumCalc));
+
+  const zmSel = document.getElementById('zrMonth');
+  for (let m = 1; m <= 12; m++) zmSel.innerHTML += `<option value="${m}">${m}月</option>`;
+
+  // 干支互換表
+  document.getElementById('ganzhiSwapTable').innerHTML = `
+    <div class="matrix-wrap"><table class="matrix-tbl">
+      <thead><tr><th>天干</th>${GAN.map(g=>`<th>${g}</th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><th>祿位地支</th>${GAN_LU.map(z=>`<td><strong>${ZHI[z]}</strong></td>`).join('')}</tr>
+        <tr><th>寄宮（六壬）</th>${GAN_JIGONG.map(z=>`<td>${ZHI[z]}</td>`).join('')}</tr>
+        <tr><th>太玄數</th>${TAIXUAN_GAN.map(n=>`<td>${n}</td>`).join('')}</tr>
+      </tbody>
+    </table></div>
+  `;
+
+  // 預設值
+  setLrNow();
+  document.getElementById('bzDate').value = '1988-07-09';
+  document.getElementById('bzTime').value = '12:00';
+  calcBaZi();
+  renderMatrix18('sha');
+  updateNumCalc();
+  const now = new Date();
+  document.getElementById('zrYear').value = now.getFullYear();
+  document.getElementById('zrMonth').value = String(now.getMonth() + 1);
+  renderZeRi();
+  renderArchiveList();
+})();
+</script>
+</body>
+</html>
